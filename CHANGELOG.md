@@ -2,6 +2,12 @@
 
 All notable changes to `@sutramx/cli` are listed here. Releases are the `vX.Y.Z` git tags and the versions on npm.
 
+## Unreleased
+
+### Added
+
+- `sutramx spend [--budget <usd>] [--json]`: spend today, this month and forecast per provider, and room left under the daily and monthly caps. With `--budget`, exits 1 when the planned cost would go over a cap. Read only. Needs the API to accept API keys on the spend read routes.
+
 ## 0.2.0 (October 13, 2026)
 
 ### Changed

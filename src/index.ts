@@ -16,6 +16,7 @@ import {
 import { bold, clean, cyan, dim, green, red, renderPlan, renderStep, table, yellow } from './render.js';
 import { VERSION } from './version.js';
 import { renderWhy, why } from './why.js';
+import { overBudget, renderSpend, spendReport } from './spend.js';
 import { applyPlan, buildPlan, checkTarget, destructiveCounts, effectiveOptions, PlanChangedError, PlanOptions, pruneSettingWarnings, redactedPlan } from './workspace.js';
 
 /**
@@ -429,6 +430,21 @@ program.command('why <target>')
         else stdout.write(`${renderWhy(result)}\n`);
         // Several monitors matched: nothing was explained.
         if (result.outcome === 'ambiguous') process.exitCode = 1;
+    });
+
+program.command('spend')
+    .description('Cloud and LLM spend today, this month and forecast per provider, plus room left under your caps (read only)')
+    .option('--budget <usd>', 'check a planned cost against the caps; exit 1 if it would go over', (value: string) => {
+        const amount = Number(value);
+        if (!Number.isFinite(amount) || amount < 0 || amount > 1_000_000) throw new InvalidArgumentError('a dollar amount between 0 and 1000000');
+        return amount;
+    })
+    .option('--json', 'JSON output')
+    .action(async (options: { budget?: number; json?: boolean; }) => {
+        const report = await spendReport(api(), options.budget ?? 0);
+        if (options.json) printJson(report);
+        else stdout.write(`${renderSpend(report)}\n`);
+        if (options.budget !== undefined && overBudget(report.caps)) process.exitCode = 1;
     });
 
 const maintenance = program.command('maintenance').description('Maintenance windows (alerts are silenced while one is active)');
